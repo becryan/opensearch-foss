@@ -77,6 +77,24 @@ Panels: tile count, fraction complete, status donut, a failed-tile table, the
 completion grid, a throughput chart on `finished_at`, the tile map, a failure
 causes table, and the log itself.
 
+![The tile workflow dashboard just after a run: a grid of green tiles over
+south-east Australia with two red failures, a fraction complete of 0.93 across
+143 tiles, a status donut at 93% complete, tables of failed tiles and failure
+causes, and the event log](images/tiled-workflow.png)
+
+That run finished with 133 tiles complete, 10 failed and 316 log lines.
+
+The tooltip is one tile, `E152_S34`, showing `scenes_in_tile` and `duration_ms`
+straight off the document, because the map draws real `geo_shape` polygons.
+
+`upstream_timeout` accounts for 7 of the 10 failures. The Failure causes table
+aggregates `error_type`, and the log beside it shows the same events in full,
+including a `tile_warning` about retrying an asset fetch after a 503.
+
+The basemap shows through the tiles because the layer opacity is low. The grid
+covers the area of interest edge to edge, so a solid fill would hide the
+coastline.
+
 If you rearrange it, `./demo/dashboards-export.sh` writes it back to
 `dashboards/*.ndjson` so you can commit it.
 
