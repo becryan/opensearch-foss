@@ -4,7 +4,7 @@ OpenSearch is an open source search and analytics platform with real geospatial
 capability: `geo_shape` and `geo_point` fields, spatial queries, and maps in its
 dashboards.
 
-This repo is a single-node stack demonstrating a **tiled geospatial workflow**:
+This repo is a single-node stack demonstrating a tiled geospatial workflow:
 an external application processes tiles over an area of interest and reports its
 progress into OpenSearch, so you can watch completion fill in on a dashboard.
 
@@ -29,7 +29,8 @@ relative time range and auto-refreshes every 5 seconds.
 
     http://localhost:5601/app/dashboards#/view/tile-workflow-overview
 
-**4. Run the tile processing workflow in a terminal as a separate process**, and watch tiles turn green as they process to completion:
+**4. Run the tile processing workflow in a terminal as a separate process**, and
+watch tiles turn green as they complete:
 
     ./workflow/tile_worker.py seed
     ./workflow/tile_worker.py run
@@ -76,32 +77,31 @@ Panels: tile count, fraction complete, status donut, a failed-tile table, the
 completion grid, a throughput chart on `finished_at`, the tile map, a failure
 causes table, and the log itself.
 
-Rearranged it and want to keep the change? `./demo/dashboards-export.sh` writes
-it back to `dashboards/*.ndjson` so you can commit it.
+If you rearrange it, `./demo/dashboards-export.sh` writes it back to
+`dashboards/*.ndjson` so you can commit it.
 
 ### Two ways the same completion is drawn
 
-The **completion grid** is a heat map whose axes are the tile's longitude and
+The completion grid is a heat map whose axes are the tile's longitude and
 latitude. It reads as a map, but because it is a plain chart it needs no basemap
 tiles, always frames itself on the data, and never opens at the wrong zoom. This
 is the panel to demo on venue wifi.
 
-The **tile map** is the real thing: actual tile polygons as `geo_shape`, with one
-layer per status so complete is green, failed red, running amber, pending grey
-and skipped pale. It opens over south-east Australia thanks to the patched image
+The tile map draws the actual tile polygons as `geo_shape`, with one layer per
+status so complete is green, failed red, running amber, pending grey and
+skipped pale. It opens over south-east Australia thanks to the patched image
 described under [Making a map open zoomed in](#making-a-map-open-zoomed-in).
 
 ### The log
 
 The worker writes an event log to `tile-workflow-logs`, separate from
-`tile-workflow`. The two indices earn their separation: `tile-workflow` is
-current state, one document per tile, updated in place; the log is append-only,
-one document per thing that happened.
+`tile-workflow`. They hold different things. `tile-workflow` is current state,
+one document per tile, updated in place. The log is append-only, one document
+per thing that happened.
 
-The dashboard shows it through a saved search, so it reads like a log rather
-than a chart. Type `level: ERROR` in the dashboard query bar to cut it down to
-failures. A typical run produces a few hundred lines across INFO, WARN and
-ERROR.
+The dashboard shows it through a saved search, so you get the actual log lines.
+Type `level: ERROR` in the dashboard query bar to cut it down to failures. A
+typical run produces a few hundred lines across INFO, WARN and ERROR.
 
 Turn it off with `--no-logs`. `reset` clears the log along with the tiles.
 

@@ -1,4 +1,4 @@
-# Four catalogues, four different ways of describing the same thing.
+# Four STAC catalogues -> four different ways of describing the same thing.
 #
 # Footprints turn up as GeoJSON, as WKT strings, or as a run of latitude-first
 # numbers. The acquisition time sits under a different key in each one. Two of
@@ -8,7 +8,7 @@
 # There are two halves to this file.
 #
 # The adapt_* functions handle one catalogue each. They grab values and drop
-# them under [raw][...], and that's it - no cleaning, no parsing. If a catalogue
+# them under [raw][...]. If a catalogue renames a field, this is the only place
 # renames a field, this is the only place to change.
 #
 # normalise does the actual work, once, for all of them. One name per satellite,
