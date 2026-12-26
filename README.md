@@ -8,6 +8,11 @@ This repo is a single-node stack demonstrating a tiled geospatial workflow:
 an external application processes tiles over an area of interest and reports its
 progress into OpenSearch, so you can watch completion fill in on a dashboard.
 
+![The tile workflow dashboard during a run: a map of south-east Australia where
+a grid of tiles fills with green as each completes and a few turn red, beside a
+fraction-complete figure rising to 0.93, a status donut, a table of failed tiles
+and the event log](images/tile-workflow.gif)
+
 Docker is the only prerequisite. The worker is standard library Python.
 
 ## Quick start
