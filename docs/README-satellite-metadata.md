@@ -92,6 +92,12 @@ documents in place and can never duplicate them.
 visualisations, a map and the dashboard that arranges them. Import and export
 are covered in [README.md](../README.md).
 
+![The satellite metadata dashboard: a count of 638 scenes, a BEFORE donut of
+platform as the catalogues sent it beside an AFTER donut of the normalised
+constellation and platform, scenes per catalogue, acquisitions over time, and a
+map of south-east Australia with footprints from each catalogue in its own
+colour](../images/satellite-dashboard.png)
+
 Panels:
 
 - Scene count and mean cloud cover. The mean is only possible because one
