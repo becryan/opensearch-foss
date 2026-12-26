@@ -121,16 +121,42 @@ b=json.load(sys.stdin).get("aggregations",{}).get("s",{}).get("buckets",[])
 for x in b: print("    {:<26} {:>5}".format(x["key"], x["doc_count"]))'
 
 # --- Dashboards saved objects -------------------------------------------
+D="${DASHBOARDS_URL:-http://localhost:5601}"
+
+printf 'Waiting for Dashboards'
+for _ in $(seq 1 60); do
+  code=$(curl -s -o /dev/null -w '%{http_code}' \
+         -u "admin:${OPENSEARCH_INITIAL_ADMIN_PASSWORD}" "$D/api/status" || true)
+  [ "$code" = "200" ] && { echo ' ready'; break; }
+  printf '.'; sleep 3
+done
+
 # Every file in dashboards/, so the tile-workflow dashboard comes along too.
+# overwrite=true plus fixed object ids means this is safe to re-run.
 for f in dashboards/*.ndjson; do
   [ -f "$f" ] || continue
   echo
-  ./demo/dashboards-import.sh "$f" || echo "  import of $f failed, carrying on"
+  echo "--- Importing $f ---"
+  curl -s -u "admin:${OPENSEARCH_INITIAL_ADMIN_PASSWORD}" -H 'osd-xsrf: true' \
+    -X POST "$D/api/saved_objects/_import?overwrite=true" --form "file=@${f}" \
+  | python3 -c 'import json,sys
+d = json.load(sys.stdin)
+if d.get("statusCode", 200) >= 400:
+    print("  import failed:", d.get("message")); sys.exit(0)
+print("  success:", d.get("success"), " imported:", d.get("successCount"))
+for e in d.get("errors") or []:
+    print("    {} {}: {}".format(e.get("type"), e.get("id"),
+                                 json.dumps(e.get("error"))[:160]))'
 done
+
+# Makes Discover open on this index pattern instead of asking which one.
+curl -s -o /dev/null -u "admin:${OPENSEARCH_INITIAL_ADMIN_PASSWORD}" -H 'osd-xsrf: true' \
+  -H 'Content-Type: application/json' \
+  -X POST "$D/api/opensearch-dashboards/settings/defaultIndex" \
+  -d '{"value":"satellite-metadata"}'
 
 echo
 echo 'Setup done.'
-echo '  queries    : ./demo/queries.sh'
 echo '  dashboards :'
 echo '    scenes : http://localhost:5601/app/dashboards#/view/satellite-metadata-overview'
 echo '    tiles  : http://localhost:5601/app/dashboards#/view/tile-workflow-overview'
