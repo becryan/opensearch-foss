@@ -1,6 +1,6 @@
 # The tiled workflow in detail
 
-Quick start is in [README.md](README.md). 
+Quick start is in [README.md](../README.md). 
 
 ## What the workflow does
 
@@ -21,6 +21,13 @@ forever. A run takes a couple of minutes at the default rate.
 Options worth knowing: `--tile-size` in degrees, `--bbox west,south,east,north`,
 `--rate` tiles per second, `--run-id` to keep several runs side by side, and
 `--seed-value` so a rehearsal repeats exactly.
+
+About 8 percent of tiles fail on purpose, so the failure table, the log and the
+retry path all have something in them. `--fail-rate 0` for a clean run.
+
+    ./workflow/tile_worker.py status    # text summary
+    ./workflow/tile_worker.py retry     # requeue only the failures
+    ./workflow/tile_worker.py reset     # start over
 
     workflow/tile_worker.py                     the workflow itself
     templates/tile-workflow-template.json       mapping for tile progress
@@ -44,7 +51,7 @@ causes table, and the log itself.
 ![The tile workflow dashboard just after a run: a grid of green tiles over
 south-east Australia with two red failures, a fraction complete of 0.93 across
 143 tiles, a status donut at 93% complete, tables of failed tiles and failure
-causes, and the event log](images/tiled-workflow.png)
+causes, and the event log](../images/tiled-workflow.png)
 
 That run finished with 133 tiles complete, 10 failed and 316 log lines.
 
