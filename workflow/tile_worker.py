@@ -159,8 +159,8 @@ def build_grid(bbox, size):
 
 
 def count_scenes_per_tile(os_client, tiles):
-    """One request, not one per tile: a filters aggregation with a geo_shape
-    filter per tile. This is the workflow asking OpenSearch where the work is."""
+    """Counts the scenes intersecting every tile in one request, with a
+    filters aggregation holding a geo_shape filter per tile."""
     filters = {}
     for t in tiles:
         w, s, e, n = t["bounds"]
@@ -190,8 +190,8 @@ def ensure_templates(os_client):
 
 
 class Log:
-    """Buffers log lines and bulk-writes them, so a long run does not make one
-    request per line but the dashboard still updates while it is running."""
+    """Buffers log lines and bulk-writes them in batches, which keeps the
+    dashboard updating during a long run without one request per line."""
 
     def __init__(self, os_client, run_id, worker, enabled=True, flush_every=20):
         self.os, self.run_id, self.worker = os_client, run_id, worker

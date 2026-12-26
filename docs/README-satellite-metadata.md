@@ -1,6 +1,6 @@
 # Ingesting messy satellite metadata
 
-The second of the two examples in this repo. See [README.md](README.md) for the
+The second of the two examples in this repo. See [README.md](../README.md) for the
 stack itself, the tiled workflow, and the shared Dashboards tooling.
 
 Four live public catalogues are ingested into one clean, searchable index. The
@@ -31,7 +31,6 @@ name it at all.
     pipeline/pipeline.conf       four http_poller inputs, one per catalogue
     ruby/ingest.rb               adapters and normaliser, one file
     templates/satellite-metadata-template.json   the canonical mapping
-    demo/queries.sh              the talk, as a sequence of queries
     dashboards/satellite-metadata.ndjson         the dashboard, as a file
 
 `ruby/ingest.rb` holds the whole transform. Inside it the split is still
@@ -67,21 +66,16 @@ Two decisions in the mapping:
   reason: retrievable per document, invisible to the mapper.
 - `ignore_malformed` on `geometry` means one self-intersecting footprint cannot
   reject an entire bulk request. The trade-off is that such a document indexes
-  without a footprint and is invisible to spatial queries, so `demo/queries.sh`
-  has a section that goes looking for exactly that.
+  without a footprint and is invisible to spatial queries. Finding them means
+  asking for documents that have a `centroid` but no `geometry`.
 
 ## Running it
 
 `./demo/setup.sh` already does the ingest, so if you have followed
-[README.md](README.md) the index is populated. A clean run indexes about 500
+[README.md](../README.md) the index is populated. A clean run indexes about 500
 documents. Logstash fetches immediately on startup and then every 30 minutes.
 
-Then run the query walkthrough:
-
-    ./demo/queries.sh            # straight through
-    PAUSE=1 ./demo/queries.sh    # stop between sections
-
-and open the dashboard:
+Then open the dashboard:
 
     http://localhost:5601/app/dashboards#/view/satellite-metadata-overview
 
@@ -96,7 +90,13 @@ documents in place and can never duplicate them.
 
 `dashboards/satellite-metadata.ndjson` holds the index pattern, the
 visualisations, a map and the dashboard that arranges them. Import and export
-are covered in [README.md](README.md).
+are covered in [README.md](../README.md).
+
+![The satellite metadata dashboard: a count of 638 scenes, a BEFORE donut of
+platform as the catalogues sent it beside an AFTER donut of the normalised
+constellation and platform, scenes per catalogue, acquisitions over time, and a
+map of south-east Australia with footprints from each catalogue in its own
+colour](../images/satellite-dashboard.png)
 
 Panels:
 
